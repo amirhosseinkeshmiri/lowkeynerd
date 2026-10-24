@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env.production
+*.log
+*.tsbuildinfo
+.DS_Store
+prisma/dev.db
+generated/prisma

@@ -1,0 +1,134 @@
+@config "../tailwind.config.ts";
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  border-color: #1f1f1f;
+}
+
+html {
+  background: #000;
+}
+
+body {
+  min-height: 100vh;
+  background: #000;
+  color: #888;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #ededed;
+  color: #000;
+}
+
+:focus-visible {
+  outline: 1px solid #ededed;
+  outline-offset: 3px;
+}
+
+@keyframes terminal-blink {
+  0%, 48% { opacity: 1; }
+  49%, 100% { opacity: 0; }
+}
+
+.cursor-blink {
+  animation: terminal-blink 1s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-blink { animation: none; }
+}
+
+@layer components {
+  .terminal-input {
+    @apply w-full rounded-none border border-line bg-ink px-3 py-2.5 text-paper caret-paper outline-none transition-colors placeholder:text-[#444] focus:border-muted;
+  }
+
+  .terminal-button {
+    @apply w-full rounded-none border border-paper bg-paper px-3 py-2.5 text-ink transition-colors hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-muted;
+  }
+
+  .markdown-preview {
+    @apply text-sm leading-7 text-muted;
+  }
+
+  .markdown-preview h1 {
+    @apply mb-5 mt-8 text-2xl font-medium tracking-tight text-paper first:mt-0;
+  }
+
+  .markdown-preview h2 {
+    @apply mb-4 mt-7 border-b border-line pb-2 text-xl font-medium text-paper;
+  }
+
+  .markdown-preview h3 {
+    @apply mb-3 mt-6 text-base font-medium text-paper;
+  }
+
+  .markdown-preview p {
+    @apply my-4;
+  }
+
+  .markdown-preview a {
+    @apply text-paper underline decoration-[#555] underline-offset-4 hover:decoration-paper;
+  }
+
+  .markdown-preview ul {
+    @apply my-4 list-disc space-y-1 pl-6;
+  }
+
+  .markdown-preview ol {
+    @apply my-4 list-decimal space-y-1 pl-6;
+  }
+
+  .markdown-preview blockquote {
+    @apply my-5 border-l-2 border-muted pl-4 text-[#aaa];
+  }
+
+  .markdown-preview code {
+    @apply border border-line bg-[#090909] px-1.5 py-0.5 text-xs text-paper;
+  }
+
+  .markdown-preview pre {
+    @apply my-5 overflow-x-auto border border-line bg-[#090909] p-4;
+  }
+
+  .markdown-preview pre code {
+    @apply border-0 bg-transparent p-0 leading-6;
+  }
+
+  .markdown-preview hr {
+    @apply my-8 border-line;
+  }
+
+  .public-markdown {
+    @apply text-[15px] leading-8 sm:text-base;
+  }
+
+  .public-markdown h1 {
+    @apply mt-12 text-3xl;
+  }
+
+  .public-markdown h2 {
+    @apply mt-12 text-2xl;
+  }
+
+  .public-markdown h3 {
+    @apply mt-10 text-lg;
+  }
+
+  .code-block {
+    @apply relative my-6 border border-line bg-[#050505] pt-8;
+  }
+
+  .code-block .code-language {
+    @apply absolute left-3 top-2 text-[10px] uppercase text-[#555];
+  }
+
+  .code-block pre {
+    @apply m-0 border-0 bg-transparent px-4 pb-4 pt-2;
+  }
+}
