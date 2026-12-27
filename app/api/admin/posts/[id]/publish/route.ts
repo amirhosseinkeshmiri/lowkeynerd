@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getApiAdmin } from "@/lib/auth/api";
 import { isSameOrigin } from "@/lib/auth/request";
-import { db } from "@/lib/db";
+import { db, isNotFoundError } from "@/lib/db";
 
 export const runtime = "nodejs";
 
@@ -21,11 +21,16 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     const post = await db.post.update({
       where: { id },
       data: { published: !existing.published },
-      select: { id: true, published: true },
+      select: { id: true, published: true, slug: true },
     });
+    revalidatePath("/");
+    revalidatePath(`/posts/${post.slug}`);
     revalidatePath("/admin");
-    return NextResponse.json({ post });
+    return NextResponse.json({ post: { id: post.id, published: post.published } });
   } catch (error) {
+    if (isNotFoundError(error)) {
+      return NextResponse.json({ error: "Post not found." }, { status: 404 });
+    }
     console.error(`[admin/posts/${id}/publish] Unable to toggle post`, error);
     return NextResponse.json({ error: "Unable to change publish state." }, { status: 500 });
   }

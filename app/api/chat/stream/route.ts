@@ -12,7 +12,12 @@ export function GET(request: NextRequest) {
     start(controller) {
       let closed = false;
       const send = (value: string) => {
-        if (!closed) controller.enqueue(encoder.encode(value));
+        if (closed) return;
+        try {
+          controller.enqueue(encoder.encode(value));
+        } catch {
+          cleanup();
+        }
       };
       const onChat = (event: ChatEvent) => send(`event: chat\ndata: ${JSON.stringify(event)}\n\n`);
       const onShutdown = () => cleanup();

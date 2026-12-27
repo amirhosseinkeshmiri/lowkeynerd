@@ -24,21 +24,20 @@ export async function POST(request: NextRequest) {
 
   if (!verification || !otpMatches(verification.code, email, code)) {
     if (verification) {
-      await db.verificationCode.updateMany({
-        where: { id: verification.id, used: false },
-        data: {
-          attempts: { increment: 1 },
-          // Five failed guesses consume the code.
-          used: verification.attempts >= 4,
-        },
-      });
+      // Five failed guesses atomically consume the code even under concurrent requests.
+      await db.$executeRaw`
+        UPDATE "verification_codes"
+        SET "attempts" = "attempts" + 1,
+            "used" = ("attempts" + 1 >= 5)
+        WHERE "id" = ${verification.id} AND "used" = false
+      `;
     }
     return NextResponse.json({ error: "That code is invalid or expired." }, { status: 401 });
   }
 
   const user = await db.$transaction(async (tx) => {
     const claimed = await tx.verificationCode.updateMany({
-      where: { id: verification.id, used: false },
+      where: { id: verification.id, used: false, attempts: { lt: 5 }, expiresAt: { gt: new Date() } },
       data: { used: true },
     });
     if (claimed.count !== 1) return null;

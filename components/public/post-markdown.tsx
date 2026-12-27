@@ -6,13 +6,23 @@ type CodeChildProps = { children?: ReactNode; className?: string };
 
 export function PostMarkdown({ content }: { content: string }) {
   return (
-    <article className="markdown-preview public-markdown">
+    <div className="markdown-preview public-markdown">
       <ReactMarkdown
         skipHtml
         components={{
-          a: ({ children, href, title }) => (
-            <a href={href} rel="noreferrer" target="_blank" title={title}>{children}</a>
-          ),
+          a: ({ children, href, title }) => {
+            const isExternal = typeof href === "string" && /^https?:\/\//i.test(href);
+            return (
+              <a
+                href={href}
+                rel={isExternal ? "noreferrer" : undefined}
+                target={isExternal ? "_blank" : undefined}
+                title={title}
+              >
+                {children}
+              </a>
+            );
+          },
           pre: ({ children }) => {
             const child = Children.count(children) === 1 ? Children.only(children) : null;
             if (!isValidElement(child)) return <pre>{children}</pre>;
@@ -31,6 +41,6 @@ export function PostMarkdown({ content }: { content: string }) {
       >
         {content}
       </ReactMarkdown>
-    </article>
+    </div>
   );
 }

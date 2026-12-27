@@ -9,7 +9,19 @@ export function MarkdownPreview({ content }: { content: string }) {
     <article className="markdown-preview">
       <ReactMarkdown
         components={{
-          a: ({ children, ...props }) => <a {...props} rel="noreferrer" target="_blank">{children}</a>,
+          a: ({ children, href, ...props }) => {
+            const isExternal = typeof href === "string" && /^https?:\/\//i.test(href);
+            return (
+              <a
+                {...props}
+                href={href}
+                rel={isExternal ? "noreferrer" : undefined}
+                target={isExternal ? "_blank" : undefined}
+              >
+                {children}
+              </a>
+            );
+          },
         }}
       >
         {content}

@@ -17,6 +17,8 @@ function createClient() {
   });
 }
 
-export const db = globalForPrisma.prisma ?? createClient();
+export const db = (globalForPrisma.prisma ??= createClient());
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
+export function isNotFoundError(error: unknown) {
+  return Boolean(error && typeof error === "object" && "code" in error && error.code === "P2025");
+}

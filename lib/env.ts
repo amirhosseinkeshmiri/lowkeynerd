@@ -1,20 +1,22 @@
 import "server-only";
 
 function integer(name: string, fallback: number) {
-  const value = Number(process.env[name] ?? fallback);
+  const raw = process.env[name]?.trim();
+  if (!raw) return fallback;
+  const value = Number(raw);
   if (!Number.isInteger(value) || value <= 0) throw new Error(`${name} must be a positive integer.`);
   return value;
 }
 
 function boolean(name: string, fallback: boolean) {
-  const value = process.env[name];
-  if (value === undefined) return fallback;
-  if (value === "true") return true;
-  if (value === "false") return false;
+  const raw = process.env[name]?.trim();
+  if (!raw) return fallback;
+  if (raw === "true") return true;
+  if (raw === "false") return false;
   throw new Error(`${name} must be either true or false.`);
 }
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? process.env.APP_URL ?? "http://localhost:3000";
+const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || process.env.APP_URL?.trim() || "http://localhost:3000";
 
 function origin(value: string) {
   try {

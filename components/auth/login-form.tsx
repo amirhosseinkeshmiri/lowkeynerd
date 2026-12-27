@@ -29,8 +29,8 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-      const body = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(body.error ?? "Unable to send code.");
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) throw new Error(body?.error ?? "Unable to send code.");
       setStep("code");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to send code.");
@@ -54,8 +54,8 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, code }),
       });
-      const body = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(body.error ?? "Invalid code.");
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) throw new Error(body?.error ?? "Invalid code.");
       router.replace(redirectTo);
       router.refresh();
     } catch (requestError) {

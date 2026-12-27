@@ -17,6 +17,8 @@ export async function POST(request: NextRequest) {
 
   try {
     const post = await db.post.create({ data: { ...input.data, authorId: auth.user.id } });
+    revalidatePath("/");
+    revalidatePath(`/posts/${post.slug}`);
     revalidatePath("/admin");
     return NextResponse.json({ post }, { status: 201 });
   } catch (error) {

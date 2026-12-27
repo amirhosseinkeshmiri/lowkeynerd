@@ -10,7 +10,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
   const user = await requireRole(Role.admin);
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
+    <div className="mx-auto min-h-screen w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4 text-xs">
         <Link className="text-paper transition-colors hover:text-muted" href="/admin">
           lowkeynerd<span className="text-muted"> / admin</span>
@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
           <LogoutButton />
         </div>
       </header>
-      {children}
-    </main>
+      <main>{children}</main>
+    </div>
   );
 }

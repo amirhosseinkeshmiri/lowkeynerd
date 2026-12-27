@@ -5,14 +5,15 @@ import { getCurrentUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Login" };
 
-type PageProps = { searchParams: Promise<{ redirect?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ redirect?: string | string[]; next?: string | string[] }> };
 
 function safeRedirect(value: string | string[] | undefined) {
   return typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : "/";
 }
 
 export default async function LoginPage({ searchParams }: PageProps) {
-  const redirectTo = safeRedirect((await searchParams).redirect);
+  const params = await searchParams;
+  const redirectTo = safeRedirect(params.redirect ?? params.next);
   if (await getCurrentUser()) redirect(redirectTo);
 
   return (

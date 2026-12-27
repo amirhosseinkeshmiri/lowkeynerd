@@ -13,9 +13,17 @@ export function LogoutButton() {
       disabled={busy}
       onClick={async () => {
         setBusy(true);
-        await fetch("/api/auth/logout", { method: "POST" });
-        router.replace("/login");
-        router.refresh();
+        try {
+          const response = await fetch("/api/auth/logout", { method: "POST" });
+          if (response.ok) {
+            router.replace("/login");
+            router.refresh();
+          }
+        } catch {
+          // Network failure: re-enable button so the user can retry.
+        } finally {
+          setBusy(false);
+        }
       }}
       type="button"
     >

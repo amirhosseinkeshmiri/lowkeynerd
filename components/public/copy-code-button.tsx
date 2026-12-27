@@ -1,9 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function CopyCodeButton({ code }: { code: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const timeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+    };
+  }, []);
 
   return (
     <button
@@ -19,17 +26,22 @@ export function CopyCodeButton({ code }: { code: string }) {
           textarea.style.position = "fixed";
           textarea.style.opacity = "0";
           document.body.appendChild(textarea);
-          textarea.select();
-          success = document.execCommand("copy");
-          textarea.remove();
+          try {
+            textarea.select();
+            success = document.execCommand("copy");
+          } catch {
+            success = false;
+          } finally {
+            textarea.remove();
+          }
         }
 
-        if (success) {
-          setState("copied");
-        } else {
-          setState("failed");
-        }
-        window.setTimeout(() => setState("idle"), 1600);
+        setState(success ? "copied" : "failed");
+        if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+        timeoutRef.current = window.setTimeout(() => {
+          timeoutRef.current = null;
+          setState("idle");
+        }, 1600);
       }}
       type="button"
     >

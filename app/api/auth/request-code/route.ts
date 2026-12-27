@@ -22,13 +22,19 @@ export async function POST(request: NextRequest) {
   }
 
   const code = createOtp();
-  const record = await db.verificationCode.create({
-    data: {
-      email,
-      code: hashOtp(email, code),
-      expiresAt: new Date(Date.now() + env.otpTtlMinutes * 60 * 1000),
-    },
-  });
+  const [, record] = await db.$transaction([
+    db.verificationCode.updateMany({
+      where: { email, used: false },
+      data: { used: true },
+    }),
+    db.verificationCode.create({
+      data: {
+        email,
+        code: hashOtp(email, code),
+        expiresAt: new Date(Date.now() + env.otpTtlMinutes * 60 * 1000),
+      },
+    }),
+  ]);
 
   try {
     await getEmailService().sendVerificationCode({ to: email, code, expiresInMinutes: env.otpTtlMinutes });

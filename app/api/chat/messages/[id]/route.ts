@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Role } from "@/generated/prisma/client";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isSameOrigin } from "@/lib/auth/request";
-import { db } from "@/lib/db";
+import { db, isNotFoundError } from "@/lib/db";
 import { chatAuthorSelect, toPublicChatMessage } from "@/lib/chat/messages";
 import { publishChatEvent } from "@/lib/chat/bus";
 
@@ -32,6 +32,9 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     publishChatEvent({ type: "message", message });
     return NextResponse.json({ message });
   } catch (error) {
+    if (isNotFoundError(error)) {
+      return NextResponse.json({ error: "Message not found." }, { status: 404 });
+    }
     console.error(`[chat/${id}] Unable to remove message`, error);
     return NextResponse.json({ error: "Unable to remove message." }, { status: 500 });
   }

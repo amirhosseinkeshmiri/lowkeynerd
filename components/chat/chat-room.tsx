@@ -9,7 +9,22 @@ type ConnectionStatus = "connected" | "reconnecting" | "disconnected";
 
 function mergeMessages(current: PublicChatMessage[], incoming: PublicChatMessage[]) {
   const byId = new Map(current.map((message) => [message.id, message]));
-  for (const message of incoming) byId.set(message.id, message);
+  let changed = false;
+  for (const message of incoming) {
+    const prev = byId.get(message.id);
+    if (
+      !prev ||
+      prev.content !== message.content ||
+      prev.isDeleted !== message.isDeleted ||
+      prev.alias !== message.alias ||
+      prev.isAdmin !== message.isAdmin ||
+      prev.createdAt !== message.createdAt
+    ) {
+      byId.set(message.id, message);
+      changed = true;
+    }
+  }
+  if (!changed) return current;
   return [...byId.values()]
     .sort((left, right) => left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id))
     .slice(-200);
@@ -79,7 +94,7 @@ export function ChatRoom({ initialMessages, viewer }: { initialMessages: PublicC
     });
 
     async function poll() {
-      if (polling || stopped) return;
+      if (polling || stopped || document.hidden) return;
       polling = true;
       pollCount += 1;
       const fullSync = pollCount % 12 === 0 || !cursorRef.current;
@@ -87,8 +102,8 @@ export function ChatRoom({ initialMessages, viewer }: { initialMessages: PublicC
       try {
         const response = await fetch(`/api/chat/messages${query}`, { cache: "no-store" });
         if (response.ok) {
-          const body = await response.json() as { messages: PublicChatMessage[] };
-          applyMessages(body.messages);
+          const body = await response.json().catch(() => null) as { messages?: PublicChatMessage[] } | null;
+          if (body?.messages) applyMessages(body.messages);
           if (source.readyState === EventSource.OPEN) setConnection("connected");
         }
       } catch {
@@ -100,8 +115,12 @@ export function ChatRoom({ initialMessages, viewer }: { initialMessages: PublicC
 
     const onOffline = () => setConnection("disconnected");
     const onOnline = () => setConnection("reconnecting");
+    const onVisibilityChange = () => {
+      if (!document.hidden) void poll();
+    };
     window.addEventListener("offline", onOffline);
     window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     void poll();
     const interval = window.setInterval(poll, 5_000);
 
@@ -111,6 +130,7 @@ export function ChatRoom({ initialMessages, viewer }: { initialMessages: PublicC
       window.clearInterval(interval);
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [applyMessages]);
 
@@ -126,8 +146,8 @@ export function ChatRoom({ initialMessages, viewer }: { initialMessages: PublicC
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content }),
       });
-      const body = await response.json() as { error?: string; message?: PublicChatMessage };
-      if (!response.ok || !body.message) throw new Error(body.error ?? "Unable to send message.");
+      const body = await response.json().catch(() => null) as { error?: string; message?: PublicChatMessage } | null;
+      if (!response.ok || !body?.message) throw new Error(body?.error ?? "Unable to send message.");
       applyMessages([body.message]);
       setContent("");
       followingRef.current = true;
@@ -181,7 +201,7 @@ export function ChatRoom({ initialMessages, viewer }: { initialMessages: PublicC
               <time className="text-[#444]" dateTime={message.createdAt} title={message.createdAt}>[{message.createdAt.slice(11, 16)}]</time>
               <p className="min-w-0 whitespace-pre-wrap break-words">
                 {message.isDeleted ? (
-                  <span className="italic text-[#555]">[message removed by moderator]</span>
+                  <span className="italic text-[#555]">[message removed]</span>
                 ) : (
                   <><span className={message.isAdmin ? "text-[#78a878]" : "text-[#777]"}>{message.isAdmin ? "[#]" : "[$]"} &lt;{message.isAdmin ? "@" : ""}{message.alias}&gt;</span>{" "}<span className="text-[#bbb]">{message.content}</span></>
                 )}
